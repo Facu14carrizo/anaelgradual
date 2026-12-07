@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Dancing Script", cursive;
+
+  --color-cream: #fdf8f5;
+  --color-cream-deep: #f8efe9;
+  --color-blush: #fce7f0;
+  --color-rose-soft: #f3b8d1;
+  --color-rose-deep: #d977a0;
+  --color-lilac-soft: #efe7fb;
+  --color-lilac: #c9b1ee;
+  --color-lilac-deep: #9b7bc7;
+  --color-gold-soft: #f4e4c1;
+  --color-gold: #d4a853;
+  --color-gold-deep: #b68834;
+  --color-plum: #4a3548;
+  --color-plum-muted: #7a6478;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: radial-gradient(circle at 15% 15%, #fce7f0 0%, transparent 45%),
+      radial-gradient(circle at 85% 20%, #efe7fb 0%, transparent 45%),
+      radial-gradient(circle at 50% 90%, #f9ecd8 0%, transparent 50%),
+      #fdf8f5;
+    min-height: 100dvh;
+    color: var(--color-plum);
+  }
+}
+
+/* Soft floating and entrance animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(6px) rotate(-3deg);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popSoft {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseHeart {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 7s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pop-soft {
+  animation: popSoft 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pulse-heart {
+  animation: pulseHeart 2.2s ease-in-out infinite;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(243, 184, 209, 0.45);
+  box-shadow:
+    0 18px 45px -18px rgba(155, 123, 199, 0.22),
+    0 6px 18px -8px rgba(217, 119, 160, 0.14);
+}
+
+/* Print utilities for the QR poster */
+@media print {
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-poster {
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    page-break-inside: avoid;
+  }
+}

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cartel QR — Buenos Deseos para Anael ♥</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #fdf8f5;
+        --blush: #fce7f0;
+        --rose-soft: #f3b8d1;
+        --rose-deep: #d977a0;
+        --lilac-soft: #efe7fb;
+        --lilac: #c9b1ee;
+        --lilac-deep: #9b7bc7;
+        --gold-soft: #f4e4c1;
+        --gold: #d4a853;
+        --gold-deep: #b68834;
+        --plum: #4a3548;
+        --plum-muted: #7a6478;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Quicksand", system-ui, sans-serif;
+        background: #f5edf2;
+        color: var(--plum);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+
+      .toolbar {
+        margin-bottom: 18px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .btn-print {
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 15px;
+        color: #ffffff;
+        background: linear-gradient(135deg, var(--rose-deep), var(--lilac-deep));
+        padding: 12px 24px;
+        border-radius: 999px;
+        box-shadow: 0 10px 24px -8px rgba(217, 119, 160, 0.45);
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+
+      .btn-print:hover {
+        transform: translateY(-1px);
+        opacity: 0.96;
+      }
+
+      /* A4 Portrait proportions (210mm x 297mm) */
+      .poster {
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        max-width: 100%;
+        background:
+          radial-gradient(circle at 12% 10%, rgba(252, 231, 240, 0.95) 0%, transparent 42%),
+          radial-gradient(circle at 88% 14%, rgba(239, 231, 251, 0.95) 0%, transparent 42%),
+          radial-gradient(circle at 16% 88%, rgba(244, 228, 193, 0.65) 0%, transparent 40%),
+          radial-gradient(circle at 86% 86%, rgba(252, 231, 240, 0.85) 0%, transparent 42%),
+          var(--cream);
+        border-radius: 18px;
+        box-shadow: 0 24px 60px -18px rgba(74, 53, 72, 0.22);
+        overflow: hidden;
+        padding: 22mm 20mm;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        text-align: center;
+      }
+
+      .frame-outer {
+        position: absolute;
+        inset: 11mm;
+        border: 1.5px solid rgba(212, 168, 83, 0.6);
+        border-radius: 22px;
+        pointer-events: none;
+      }
+
+      .frame-inner {
+        position: absolute;
+        inset: 14.5mm;
+        border: 1.5px dashed rgba(243, 184, 209, 0.85);
+        border-radius: 17px;
+        pointer-events: none;
+      }
+
+      .corner-deco {
+        position: absolute;
+        width: 34px;
+        height: 34px;
+        pointer-events: none;
+        opacity: 0.75;
+      }
+      .corner-tl { top: 18mm; left: 18mm; }
+      .corner-tr { top: 18mm; right: 18mm; }
+      .corner-bl { bottom: 18mm; left: 18mm; }
+      .corner-br { bottom: 18mm; right: 18mm; }
+
+      .header {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 4mm;
+      }
+
+      .cap-icon {
+        width: 84px;
+        height: 84px;
+        margin-bottom: 10px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(212, 168, 83, 0.45);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--gold-deep);
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 38px;
+        font-weight: 600;
+        line-height: 1.15;
+        color: var(--plum);
+        max-width: 145mm;
+      }
+
+      .name-script {
+        font-family: "Dancing Script", cursive;
+        font-size: 68px;
+        font-weight: 700;
+        color: var(--rose-deep);
+        display: block;
+        line-height: 1.05;
+        margin-top: 6px;
+      }
+
+      .qr-wrapper {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .qr-box {
+        width: 86mm;
+        height: 86mm;
+        background: #ffffff;
+        border-radius: 26px;
+        border: 2.5px solid rgba(243, 184, 209, 0.9);
+        box-shadow:
+          0 18px 40px -16px rgba(155, 123, 199, 0.25),
+          0 0 0 8px rgba(255, 255, 255, 0.65);
+        padding: 10mm;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .qr-placeholder {
+        width: 100%;
+        height: 100%;
+        border: 2px dashed rgba(201, 177, 238, 0.9);
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: var(--plum-muted);
+      }
+
+      .qr-placeholder span {
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0.75;
+      }
+
+      .footer {
+        position: relative;
+        z-index: 2;
+        margin-bottom: 4mm;
+        max-width: 135mm;
+      }
+
+      .divider {
+        width: 54mm;
+        height: 1.5px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        margin: 0 auto 14px;
+      }
+
+      .footer-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--lilac-deep);
+        margin-bottom: 6px;
+      }
+
+      .footer-sub {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--plum-muted);
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .toolbar {
+          display: none !important;
+        }
+        .poster {
+          width: 210mm;
+          height: 297mm;
+          border-radius: 0;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <button class="btn-print" onclick="window.print()">
+        Imprimir / Guardar PDF (A4)
+      </button>
+    </div>
+
+    <main class="poster">
+      <div class="frame-outer"></div>
+      <div class="frame-inner"></div>
+
+      <!-- Subtle corner sparkles -->
+      <svg class="corner-deco corner-tl" viewBox="0 0 28 28" fill="#D4A853">
+        <path d="M14 2L16.5 11.5L26 14L16.5 16.5L14 26L11.5 16.5L2 14L11.5 11.5L14 2Z" />
+      </svg>
+      <svg class="corner-deco corner-tr" viewBox="0 0 28 28" fill="#F3B8D1">
+        <path d="M14 2L16.5 11.5L26 14L16.5 16.5L14 26L11.5 16.5L2 14L11.5 11.5L14 2Z" />
+      </svg>
+      <svg class="corner-deco corner-bl" viewBox="0 0 28 28" fill="#C9B1EE">
+        <path d="M14 2L16.5 11.5L26 14L16.5 16.5L14 26L11.5 16.5L2 14L11.5 11.5L14 2Z" />
+      </svg>
+      <svg class="corner-deco corner-br" viewBox="0 0 28 28" fill="#D4A853">
+        <path d="M14 2L16.5 11.5L26 14L16.5 16.5L14 26L11.5 16.5L2 14L11.5 11.5L14 2Z" />
+      </svg>
+
+      <section class="header">
+        <!-- Graduation cap SVG -->
+        <svg class="cap-icon" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="34" fill="#FCE7F0" fill-opacity="0.9" />
+          <circle cx="40" cy="40" r="30" stroke="#D4A853" stroke-opacity="0.4" stroke-dasharray="3 4" stroke-width="1.2" />
+          <path d="M23 39V49.5C23 53.5 30.6 57 40 57C49.4 57 57 53.5 57 49.5V39" fill="#E5D4F9" stroke="#9B7BC7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M40 23L65 34.5L40 46L15 34.5L40 23Z" fill="#F3B8D1" stroke="#C4648F" stroke-width="2" stroke-linejoin="round" />
+          <path d="M40 34.5L58 40V52" stroke="#D4A853" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="58" cy="54" r="3" fill="#D4A853" />
+          <circle cx="40" cy="34.5" r="2.2" fill="#D4A853" />
+        </svg>
+
+        <div class="pill">✦ Graduación de Anael ✦</div>
+
+        <h1>
+          Escaneá el código y dejale un mensaje lindo a
+          <span class="name-script">Anael</span>
+        </h1>
+      </section>
+
+      <!-- QR Space -->
+      <section class="qr-wrapper">
+        <div class="qr-box">
+          <!-- Cuando tengas el link de Netlify, reemplazamos este bloque por el QR -->
+          <div class="qr-placeholder">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#F3B8D1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM19 19h2v2h-2z" />
+            </svg>
+            <span>Espacio para el código QR</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="footer">
+        <div class="divider"></div>
+        <p class="footer-title">Buenos deseos futuros para su gran día ♥</p>
+        <p class="footer-sub">
+          Apuntá con la cámara de tu celular y dejale una felicitación o deseo que
+          guardará para siempre en su corazón.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
