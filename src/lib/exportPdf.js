@@ -1,5 +1,27 @@
 import { jsPDF } from 'jspdf'
 
+/**
+ * Limpia emojis y caracteres Unicode fuera de WinAnsi que rompen el espaciado
+ * y el salto de línea en las fuentes integradas de jsPDF.
+ */
+function sanitizeForPdf(text) {
+  if (!text) return ''
+  return text
+    // Normalizar comillas, guiones y puntos suspensivos
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\u2026/g, '...')
+    // Quitar emojis (pares sustitutos UTF-16), selectores de variación y ZWJ
+    .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '')
+    .replace(/[\u2600-\u27BF\uFE0E\uFE0F\u200D]/g, '')
+    // Mantener saltos de línea, limpiar espacios duplicados en cada línea
+    .split('\n')
+    .map((line) => line.replace(/[ \t]{2,}/g, ' ').trimEnd())
+    .join('\n')
+    .trim()
+}
+
 function formatDateTime(isoString) {
   if (!isoString) return ''
   try {
@@ -15,41 +37,52 @@ function formatDateTime(isoString) {
   }
 }
 
+function drawHeart(doc, cx, cy, size, r, g, b) {
+  doc.setFillColor(r, g, b)
+  const s = size
+  doc.circle(cx - s * 0.5, cy - s * 0.2, s * 0.55, 'F')
+  doc.circle(cx + s * 0.5, cy - s * 0.2, s * 0.55, 'F')
+  doc.triangle(
+    cx - s * 1.02,
+    cy - s * 0.05,
+    cx + s * 1.02,
+    cy - s * 0.05,
+    cx,
+    cy + s * 1.15,
+    'F'
+  )
+}
+
 function drawPageBackground(doc, pageWidth, pageHeight) {
-  // Soft cream background
+  // Fondo crema suave
   doc.setFillColor(253, 248, 245)
   doc.rect(0, 0, pageWidth, pageHeight, 'F')
 
-  // Delicate outer gold frame
+  // Marco exterior dorado delicado
   doc.setDrawColor(212, 168, 83)
-  doc.setLineWidth(0.5)
+  doc.setLineWidth(0.55)
   doc.roundedRect(10, 10, pageWidth - 20, pageHeight - 20, 6, 6, 'S')
 
-  // Soft rose inner accent frame
+  // Marco interior rosa pastel
   doc.setDrawColor(243, 184, 209)
   doc.setLineWidth(0.35)
   doc.roundedRect(13, 13, pageWidth - 26, pageHeight - 26, 4.5, 4.5, 'S')
 }
 
 function drawFooter(doc, pageWidth, pageHeight, pageNumber) {
-  doc.setFont('helvetica', 'italic')
-  doc.setFontSize(8.5)
+  doc.setCharSpace(0)
+  doc.setFont('times', 'italic')
+  doc.setFontSize(9)
   doc.setTextColor(155, 123, 199)
-  doc.text(
-    'Buenos Deseos futuros para Anael',
-    20,
-    pageHeight - 16
-  )
-  doc.text(
-    `Página ${pageNumber}`,
-    pageWidth - 20,
-    pageHeight - 16,
-    { align: 'right' }
-  )
+  doc.text('Con todo nuestro amor, para Anael', 20, pageHeight - 16)
+  doc.text(`Página ${pageNumber}`, pageWidth - 20, pageHeight - 16, {
+    align: 'right',
+  })
 }
 
 /**
- * Genera y descarga un PDF decorado con todos los mensajes para Anael.
+ * Genera y descarga un PDF decorado con todos los mensajes para Anael
+ * (ordenados del más reciente al más antiguo).
  */
 export function exportMessagesToPdf(messages) {
   const orderedMessages = [...messages].sort(
@@ -65,110 +98,131 @@ export function exportMessagesToPdf(messages) {
   const pageWidth = doc.internal.pageSize.getWidth()
   const pageHeight = doc.internal.pageSize.getHeight()
 
-  // ===== PORTADA =====
+  // ===== PORTADA TIERNA Y SENTIMENTAL =====
   drawPageBackground(doc, pageWidth, pageHeight)
 
-  // Soft blush decorative circles
+  // Halos pastel suaves estilo acuarela
   doc.setFillColor(252, 231, 240)
-  doc.circle(pageWidth / 2, 112, 52, 'F')
+  doc.circle(pageWidth / 2, 118, 58, 'F')
   doc.setFillColor(239, 231, 251)
-  doc.circle(pageWidth / 2 + 32, 92, 18, 'F')
+  doc.circle(pageWidth / 2 + 38, 88, 24, 'F')
   doc.setFillColor(244, 228, 193)
-  doc.circle(pageWidth / 2 - 34, 132, 12, 'F')
+  doc.circle(pageWidth / 2 - 40, 146, 18, 'F')
+  doc.setFillColor(253, 248, 245)
+  doc.circle(pageWidth / 2, 118, 44, 'F')
 
-  // Top decorative label
+  // Corazón decorativo superior
+  drawHeart(doc, pageWidth / 2, 54, 4.2, 217, 119, 160)
+
+  // Etiqueta superior poética
+  doc.setCharSpace(0)
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(10)
+  doc.setFontSize(9.5)
   doc.setTextColor(182, 136, 52)
-  doc.text('RECUERDO DE GRADUACIÓN', pageWidth / 2, 74, { align: 'center' })
+  doc.text('PARA NUESTRA QUERIDA ANAEL', pageWidth / 2, 69, {
+    align: 'center',
+  })
 
-  // Main title
+  // Título principal sentimental
   doc.setFont('times', 'bold')
-  doc.setFontSize(30)
+  doc.setFontSize(27)
   doc.setTextColor(74, 53, 72)
-  doc.text('Felicitaciones y Deseos', pageWidth / 2, 102, { align: 'center' })
+  doc.text('Felicitaciones y buenos deseos', pageWidth / 2, 96, {
+    align: 'center',
+  })
+  doc.text('para el futuro', pageWidth / 2, 108, {
+    align: 'center',
+  })
 
+  // Subtítulo afectuoso en cursiva rosa
   doc.setFont('times', 'italic')
-  doc.setFontSize(36)
+  doc.setFontSize(19)
   doc.setTextColor(217, 119, 160)
-  doc.text('para Anael', pageWidth / 2, 118, { align: 'center' })
+  doc.text('por parte de todas las personas que te aman', pageWidth / 2, 123, {
+    align: 'center',
+  })
 
-  // Decorative gold divider
+  // Pequeño corazón debajo del subtítulo
+  drawHeart(doc, pageWidth / 2, 134, 3.2, 217, 119, 160)
+
+  // Línea divisoria dorada delicada
   doc.setDrawColor(212, 168, 83)
-  doc.setLineWidth(0.7)
-  doc.line(pageWidth / 2 - 28, 130, pageWidth / 2 + 28, 130)
+  doc.setLineWidth(0.6)
+  doc.line(pageWidth / 2 - 32, 147, pageWidth / 2 + 32, 147)
 
-  // Subtitle
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(12)
-  doc.setTextColor(122, 100, 120)
-  doc.text(
-    'Un tesoro de palabras lindas de quienes celebraron tu gran día.',
-    pageWidth / 2,
-    144,
-    { align: 'center' }
+  // Dedicatoria cálida
+  doc.setFont('times', 'italic')
+  doc.setFontSize(13)
+  doc.setTextColor(110, 88, 108)
+  const dedicationLines = doc.splitTextToSize(
+    'Cada una de estas palabras fue escrita pensando en vos, en todo lo que lograste y en todo lo hermoso que está por venir. Guardá este librito cerca del corazón para volver a leerlo siempre que necesites recordar cuánto te queremos.',
+    132
   )
+  dedicationLines.forEach((line, idx) => {
+    doc.text(line, pageWidth / 2, 161 + idx * 7, { align: 'center' })
+  })
 
-  // Counter pill
+  // Pastilla con el contador de mensajes
   const countText =
-    messages.length === 1
-      ? '1 mensaje lleno de cariño'
-      : `${messages.length} mensajes llenos de cariño`
+    orderedMessages.length === 1
+      ? '1 mensaje lleno de amor para vos'
+      : `${orderedMessages.length} mensajes llenos de amor para vos`
 
   doc.setFillColor(255, 255, 255)
   doc.setDrawColor(243, 184, 209)
   doc.setLineWidth(0.5)
-  doc.roundedRect(pageWidth / 2 - 42, 162, 84, 14, 7, 7, 'FD')
+  doc.roundedRect(pageWidth / 2 - 48, 204, 96, 14, 7, 7, 'FD')
 
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(10.5)
+  doc.setFontSize(10)
   doc.setTextColor(155, 123, 199)
-  doc.text(countText, pageWidth / 2, 170.8, { align: 'center' })
+  doc.text(countText, pageWidth / 2, 212.5, { align: 'center' })
 
-  // Export date
-  const today = new Intl.DateTimeFormat('es-AR', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date())
-
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9.5)
-  doc.setTextColor(145, 125, 142)
-  doc.text(`Generado el ${today}`, pageWidth / 2, pageHeight - 30, {
+  // Pie tierno en portada
+  doc.setFont('times', 'italic')
+  doc.setFontSize(11)
+  doc.setTextColor(150, 126, 148)
+  doc.text('Recuerdo de tu gran día de graduación', pageWidth / 2, pageHeight - 32, {
     align: 'center',
   })
 
   // ===== PÁGINAS DE MENSAJES =====
-  if (messages.length > 0) {
+  if (orderedMessages.length > 0) {
     let pageNumber = 2
     doc.addPage()
     drawPageBackground(doc, pageWidth, pageHeight)
 
     const marginX = 20
     const cardWidth = pageWidth - marginX * 2
-    const innerPadX = 8
-    const innerWidth = cardWidth - innerPadX * 2
-    let cursorY = 24
+    const innerPadX = 9
+    const innerWidth = cardWidth - innerPadX * 2 - 2
+    const lineHeight = 5.4
+    let cursorY = 25
 
-    // Header on first messages page
+    // Encabezado de la primera página de mensajes
+    doc.setCharSpace(0)
     doc.setFont('times', 'bold')
-    doc.setFontSize(16)
+    doc.setFontSize(17)
     doc.setTextColor(74, 53, 72)
     doc.text('Mensajes para Anael', pageWidth / 2, cursorY, { align: 'center' })
     cursorY += 10
 
     orderedMessages.forEach((item, index) => {
+      const cleanName = sanitizeForPdf(item.name) || 'Invitado/a'
+      const cleanRel = sanitizeForPdf(item.relationship)
+      const cleanMessage = sanitizeForPdf(item.message)
+
+      doc.setCharSpace(0)
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(10.5)
-      const wrappedLines = doc.splitTextToSize(item.message || '', innerWidth)
-      const lineHeight = 5.4
-      const headerHeight = 12
-      const footerHeight = 7
-      const bodyHeight = Math.max(wrappedLines.length * lineHeight, 6)
-      const cardHeight = headerHeight + bodyHeight + footerHeight + 6
+      const wrappedLines = doc.splitTextToSize(cleanMessage, innerWidth)
 
-      // Page break if card doesn't fit
+      const headerHeight = 13
+      const bodyHeight = Math.max(wrappedLines.length * lineHeight, lineHeight)
+      const footerHeight = 9
+      const cardHeight = headerHeight + bodyHeight + footerHeight + 4
+
+      // Salto de página si la tarjeta no entra completa
       if (cursorY + cardHeight > pageHeight - 24) {
         drawFooter(doc, pageWidth, pageHeight, pageNumber)
         doc.addPage()
@@ -177,61 +231,60 @@ export function exportMessagesToPdf(messages) {
         cursorY = 24
       }
 
-      // Card container
+      // Contenedor de la tarjeta
       doc.setFillColor(255, 255, 255)
       if (index % 2 === 0) {
-        doc.setDrawColor(243, 184, 209) // soft rose
+        doc.setDrawColor(243, 184, 209) // rosa suave
       } else {
-        doc.setDrawColor(201, 177, 238) // soft lilac
+        doc.setDrawColor(201, 177, 238) // lila suave
       }
       doc.setLineWidth(0.45)
-      doc.roundedRect(marginX, cursorY, cardWidth, cardHeight, 4, 4, 'FD')
+      doc.roundedRect(marginX, cursorY, cardWidth, cardHeight, 4.5, 4.5, 'FD')
 
-      // Author name
+      // Nombre
+      doc.setCharSpace(0)
       doc.setFont('times', 'bold')
-      doc.setFontSize(13)
+      doc.setFontSize(13.5)
       doc.setTextColor(74, 53, 72)
-      doc.text(item.name || 'Invitado/a', marginX + innerPadX, cursorY + 8.5)
+      doc.text(cleanName, marginX + innerPadX, cursorY + 8.5)
 
-      // Relationship badge (if present)
-      if (item.relationship) {
+      // Relación (opcional)
+      if (cleanRel) {
         doc.setFont('helvetica', 'bold')
         doc.setFontSize(8.5)
         doc.setTextColor(155, 123, 199)
-        doc.text(
-          item.relationship,
-          marginX + cardWidth - innerPadX,
-          cursorY + 8.2,
-          { align: 'right' }
-        )
+        doc.text(cleanRel, marginX + cardWidth - innerPadX, cursorY + 8.2, {
+          align: 'right',
+        })
       }
 
-      // Subtle divider line inside card
+      // Línea divisoria sutil dentro de la tarjeta
       doc.setDrawColor(248, 239, 233)
       doc.setLineWidth(0.35)
       doc.line(
         marginX + innerPadX,
-        cursorY + 11.5,
+        cursorY + 11.8,
         marginX + cardWidth - innerPadX,
-        cursorY + 11.5
+        cursorY + 11.8
       )
 
-      // Message body
+      // Cuerpo del mensaje línea por línea (sin desbordes)
+      doc.setCharSpace(0)
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(10.5)
       doc.setTextColor(85, 68, 84)
-      doc.text(wrappedLines, marginX + innerPadX, cursorY + 17.5, {
-        lineHeightFactor: 1.4,
+      wrappedLines.forEach((line, lineIdx) => {
+        doc.text(line, marginX + innerPadX, cursorY + 18 + lineIdx * lineHeight)
       })
 
-      // Date & time
+      // Fecha y hora
       doc.setFont('helvetica', 'italic')
       doc.setFontSize(8)
       doc.setTextColor(158, 138, 155)
       doc.text(
         formatDateTime(item.created_at),
         marginX + cardWidth - innerPadX,
-        cursorY + cardHeight - 4,
+        cursorY + cardHeight - 4.2,
         { align: 'right' }
       )
 
