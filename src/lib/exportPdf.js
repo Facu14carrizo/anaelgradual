@@ -98,68 +98,71 @@ export function exportMessagesToPdf(messages) {
   const pageWidth = doc.internal.pageSize.getWidth()
   const pageHeight = doc.internal.pageSize.getHeight()
 
-  // ===== PORTADA TIERNA Y SENTIMENTAL =====
+  // ===== PORTADA TIERNA Y SENTIMENTAL (optimizada también para vista previa de WhatsApp) =====
   drawPageBackground(doc, pageWidth, pageHeight)
 
-  // Halos pastel suaves estilo acuarela
+  // Halos pastel suaves estilo acuarela (centrados en la zona superior/media)
   doc.setFillColor(252, 231, 240)
-  doc.circle(pageWidth / 2, 118, 58, 'F')
+  doc.circle(pageWidth / 2, 118, 60, 'F')
   doc.setFillColor(239, 231, 251)
-  doc.circle(pageWidth / 2 + 38, 88, 24, 'F')
+  doc.circle(pageWidth / 2 + 44, 52, 24, 'F')
   doc.setFillColor(244, 228, 193)
-  doc.circle(pageWidth / 2 - 40, 146, 18, 'F')
+  doc.circle(pageWidth / 2 - 46, 56, 18, 'F')
   doc.setFillColor(253, 248, 245)
-  doc.circle(pageWidth / 2, 118, 44, 'F')
+  doc.circle(pageWidth / 2, 118, 46, 'F')
 
-  // Corazón decorativo superior
-  drawHeart(doc, pageWidth / 2, 54, 4.2, 217, 119, 160)
+  // Zona superior (visible en la vista previa de WhatsApp: primeros ~65mm)
+  drawHeart(doc, pageWidth / 2, 24, 3.6, 217, 119, 160)
 
-  // Etiqueta superior poética
   doc.setCharSpace(0)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(9.5)
   doc.setTextColor(182, 136, 52)
-  doc.text('PARA NUESTRA QUERIDA ANAEL', pageWidth / 2, 69, {
+  doc.text('PARA NUESTRA QUERIDA ANAEL', pageWidth / 2, 35, {
     align: 'center',
   })
 
-  // Título principal sentimental
+  // Título principal bien arriba para que luzca hermoso en la preview de WhatsApp
   doc.setFont('times', 'bold')
-  doc.setFontSize(27)
+  doc.setFontSize(26)
   doc.setTextColor(74, 53, 72)
-  doc.text('Felicitaciones y buenos deseos', pageWidth / 2, 96, {
-    align: 'center',
-  })
-  doc.text('para el futuro', pageWidth / 2, 108, {
+  doc.text('Felicitaciones y buenos deseos', pageWidth / 2, 48, {
     align: 'center',
   })
 
-  // Subtítulo afectuoso en cursiva rosa
   doc.setFont('times', 'italic')
-  doc.setFontSize(19)
+  doc.setFontSize(24)
   doc.setTextColor(217, 119, 160)
-  doc.text('por parte de todas las personas que te aman', pageWidth / 2, 123, {
+  doc.text('para el futuro, Anael', pageWidth / 2, 60, {
     align: 'center',
   })
-
-  // Pequeño corazón debajo del subtítulo
-  drawHeart(doc, pageWidth / 2, 134, 3.2, 217, 119, 160)
 
   // Línea divisoria dorada delicada
   doc.setDrawColor(212, 168, 83)
   doc.setLineWidth(0.6)
-  doc.line(pageWidth / 2 - 32, 147, pageWidth / 2 + 32, 147)
+  doc.line(pageWidth / 2 - 34, 72, pageWidth / 2 + 34, 72)
+
+  // Subtítulo afectuoso
+  doc.setFont('times', 'italic')
+  doc.setFontSize(17.5)
+  doc.setTextColor(155, 123, 199)
+  doc.text('por parte de todas las personas que te aman', pageWidth / 2, 88, {
+    align: 'center',
+  })
+
+  // Pequeño corazón central
+  drawHeart(doc, pageWidth / 2, 100, 3.4, 217, 119, 160)
 
   // Dedicatoria cálida
   doc.setFont('times', 'italic')
-  doc.setFontSize(13)
+  doc.setFontSize(13.5)
   doc.setTextColor(110, 88, 108)
   const dedicationLines = doc.splitTextToSize(
     'Cada una de estas palabras fue escrita pensando en vos, en todo lo que lograste y en todo lo hermoso que está por venir. Guardá este librito cerca del corazón para volver a leerlo siempre que necesites recordar cuánto te queremos.',
-    132
+    134
   )
   dedicationLines.forEach((line, idx) => {
-    doc.text(line, pageWidth / 2, 161 + idx * 7, { align: 'center' })
+    doc.text(line, pageWidth / 2, 120 + idx * 7.5, { align: 'center' })
   })
 
   // Pastilla con el contador de mensajes
@@ -171,18 +174,18 @@ export function exportMessagesToPdf(messages) {
   doc.setFillColor(255, 255, 255)
   doc.setDrawColor(243, 184, 209)
   doc.setLineWidth(0.5)
-  doc.roundedRect(pageWidth / 2 - 48, 204, 96, 14, 7, 7, 'FD')
+  doc.roundedRect(pageWidth / 2 - 48, 174, 96, 14, 7, 7, 'FD')
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
   doc.setTextColor(155, 123, 199)
-  doc.text(countText, pageWidth / 2, 212.5, { align: 'center' })
+  doc.text(countText, pageWidth / 2, 182.5, { align: 'center' })
 
   // Pie tierno en portada
   doc.setFont('times', 'italic')
-  doc.setFontSize(11)
+  doc.setFontSize(11.5)
   doc.setTextColor(150, 126, 148)
-  doc.text('Recuerdo de tu gran día de graduación', pageWidth / 2, pageHeight - 32, {
+  doc.text('Recuerdo de tu gran día de graduación', pageWidth / 2, pageHeight - 34, {
     align: 'center',
   })
 
